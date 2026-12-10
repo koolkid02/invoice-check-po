@@ -15,6 +15,7 @@
       "usdot": "3847291",
       "status": "active",
       "upload_token": "i-zdkpwEJ5Gh0fok_zLbfw",
+      "email": "billing@meridianfreight.example",
       "currency": "USD"
     },
     {
@@ -25,6 +26,7 @@
       "usdot": "2918457",
       "status": "active",
       "upload_token": "MF7tpalja7VTc4LVU4A0Hw",
+      "email": "billing@northstarlogistics.example",
       "currency": "USD"
       
     },
@@ -36,6 +38,7 @@
       "usdot": "4182756",
       "status": "active",
       "upload_token": "yBXZmiMZY1uZh5zuI1bEhg",
+      "email": "billing@blueridgetransport.example",
       "currency": "USD"
     }
   ],

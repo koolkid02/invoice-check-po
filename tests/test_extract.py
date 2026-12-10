@@ -108,11 +108,11 @@ def test_fresh_db_seed_counts(fresh_db):
     try:
         counts = {
             table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
-            for table in ("carriers", "loads", "fsc_schedules")
+            for table in ("carriers", "purchase_orders", "fsc_schedules")
         }
     finally:
         conn.close()
-    assert counts == {"carriers": 3, "loads": 5, "fsc_schedules": 2}
+    assert counts == {"carriers": 3, "purchase_orders": 5, "fsc_schedules": 2}
 
 
 def test_page_limit_rejects_pdf_before_ocr(monkeypatch, tmp_path):

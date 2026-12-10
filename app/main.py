@@ -20,6 +20,16 @@ from app.config import REPO_ROOT, data_dir, database_path, load_thresholds, uplo
 from app.db import connect, init_schema
 from app.pdf_review import served_pdf
 
+class PurchaseOrderCreate(BaseModel):
+    load_id: str
+    carrier_id: str
+    bol_number: str
+    rate_confirmation_id: str
+    agreed_linehaul_usd: float
+    fuel_surcharge_applicable: bool
+    pickup_date: str
+    lane: str
+
 log = logging.getLogger(__name__)
 
 # Fail fast when DATABASE_URL is not a sqlite:/// URL. The error never echoes the URL.
@@ -116,6 +126,82 @@ def carrier_invoices(token: str, conn: sqlite3.Connection = Depends(get_conn)):
 def list_invoices(conn: sqlite3.Connection = Depends(get_conn)):
     return pipeline.list_invoices(conn)
 
+@app.get("/api/purchase-orders")
+def list_purchase_orders(conn: sqlite3.Connection = Depends(get_conn)):
+    rows = conn.execute(
+        """
+        SELECT
+            load_id,
+            carrier_id,
+            bol_number,
+            rate_confirmation_id,
+            agreed_linehaul_usd,
+            fuel_surcharge_applicable,
+            fsc_basis,
+            allowed_accessorials,
+            pickup_date,
+            lane,
+            status
+        FROM purchase_orders
+        ORDER BY pickup_date DESC, load_id
+        """
+    ).fetchall()
+
+    return [dict(row) for row in rows]
+
+@app.post("/api/purchase-orders")
+def create_purchase_order(
+    order: PurchaseOrderCreate,
+    conn: sqlite3.Connection = Depends(get_conn),
+):
+    carrier = conn.execute(
+        "SELECT carrier_id FROM carriers WHERE carrier_id = ?",
+        (order.carrier_id,),
+    ).fetchone()
+
+    if carrier is None:
+        raise pipeline.PipelineError(400, "Carrier does not exist.")
+
+    existing = conn.execute(
+        "SELECT load_id FROM purchase_orders WHERE load_id = ?",
+        (order.load_id,),
+    ).fetchone()
+
+    if existing:
+        raise pipeline.PipelineError(409, "This PO / Load ID already exists.")
+
+    conn.execute(
+        """
+        INSERT INTO purchase_orders (
+            load_id,
+            carrier_id,
+            bol_number,
+            rate_confirmation_id,
+            agreed_linehaul_usd,
+            fuel_surcharge_applicable,
+            fsc_basis,
+            pickup_date,
+            lane,
+            status
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')
+        """,
+        (
+            order.load_id,
+            order.carrier_id,
+            order.bol_number,
+            order.rate_confirmation_id,
+            order.agreed_linehaul_usd,
+            int(order.fuel_surcharge_applicable),
+            "linehaul",
+            order.pickup_date,
+            order.lane,
+        ),
+    )
+
+    conn.commit()
+
+    return {"message": "Purchase order created successfully."}
 
 @app.get("/api/invoices/{doc_id}")
 def get_invoice(doc_id: str, conn: sqlite3.Connection = Depends(get_conn)):

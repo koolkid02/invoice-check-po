@@ -42,6 +42,19 @@ export function getCarrierInvoices(token) {
 export function listInvoices() {
   return call("/api/invoices");
 }
+export function getPurchaseOrders() {
+  return call("/api/purchase-orders");
+}
+
+export function createPurchaseOrder(order) {
+  return call("/api/purchase-orders", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(order),
+  });
+}
 
 export function getInvoice(docId) {
   return call(`/api/invoices/${enc(docId)}`);

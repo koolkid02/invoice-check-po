@@ -181,5 +181,12 @@ def test_fresh_database_gets_every_column_and_table(tmp_path):
     conn.commit()
     assert {"file_sha256", "info_request_draft", "info_request_message", "info_request_sent_at"} <= _columns(conn, "invoices")
     assert "payload" in _columns(conn, "run_log")
-    assert {"llm_cache", "carriers", "loads", "invoices", "run_log", "fsc_schedules"} <= _tables(conn)
+    assert {
+    "llm_cache",
+    "carriers",
+    "purchase_orders",
+    "invoices",
+    "run_log",
+    "fsc_schedules",
+} <= _tables(conn)
     conn.close()

@@ -113,12 +113,22 @@ export default function ReviewPage() {
 
   function choose(decision) {
     if (busy) return;
+
+    if (decision === "needs_info") {
+      setOverride(null);
+      setReason("");
+      setServerError(null);
+      submit("needs_info", null);
+      return;
+    }
+
     if (isOverride(decision)) {
       setOverride(decision);
       setReason("");
       setServerError(null);
       return;
     }
+
     submit(decision, null);
   }
 
@@ -194,7 +204,7 @@ export default function ReviewPage() {
 
             {needsInfo && (
               <section className="review-card" aria-label="Message to the carrier">
-                <h2 className="review-card__title">Message to the carrier</h2>
+                <h2 className="review-card__title">Request additional information</h2>
                 {inv.info_request_sent_at ? (
                   <div className="carrier-message">
                     <p className="carrier-message__text">{inv.info_request_message}</p>
@@ -209,7 +219,7 @@ export default function ReviewPage() {
                     )}
                     <div className="review-field">
                       <label htmlFor="carrier-message" className="review-field__label">
-                        Message the carrier will see
+                        M What information or documents do you need from the vendor?
                       </label>
                       <textarea
                         id="carrier-message"
@@ -231,7 +241,7 @@ export default function ReviewPage() {
                         disabled={sending || !shownMessage.trim()}
                         onClick={sendMessage}
                       >
-                        Send to carrier
+                        Record Request
                       </button>
                     </div>
                   </>
@@ -291,56 +301,92 @@ export default function ReviewPage() {
                 <p className="review-explain">The checks are still running. You can decide when they finish.</p>
               )}
 
-              {!decided && finished && (
-                <>
-                  {serverError && (
-                    <div className="banner banner--danger" role="alert">
-                      <div className="banner__body">{serverError}</div>
-                    </div>
-                  )}
+          {!decided && finished && (
+            <>
+              {serverError && (
+                <div className="banner banner--danger" role="alert">
+                  <div className="banner__body">{serverError}</div>
+                </div>
+              )}
+
+              <div className="review-actions">
+                <button
+                  type="button"
+                  className="review-btn review-btn--approve"
+                  disabled={busy}
+                  onClick={() => choose("approve")}
+                >
+                  Approve
+                </button>
+
+                <button
+                  type="button"
+                  className="review-btn review-btn--reject"
+                  disabled={busy}
+                  onClick={() => choose("reject")}
+                >
+                  Reject
+                </button>
+
+                <button
+                  type="button"
+                  className="review-btn"
+                  disabled={busy || needsInfo}
+                  onClick={() => choose("needs_info")}
+                >
+                  Request More Information
+                </button>
+              </div>
+
+              <p className="review-field__help">
+                Approving here records your decision. It does not pay anyone.
+              </p>
+
+              {override && (
+                <div className="review-field">
+                  <label htmlFor="override-reason" className="review-field__label">
+                    Why are you overriding the recommendation?
+                  </label>
+
+                  <textarea
+                    id="override-reason"
+                    className="review-textarea"
+                    rows={3}
+                    maxLength={REASON_MAX}
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                  />
+
+                  <div className="review-field__help">
+                    Required. The recommendation is "{OUTCOME_WORDS[outcome] || outcome}". {reason.length} of {REASON_MAX} characters.
+                  </div>
+
                   <div className="review-actions">
-                    <button type="button" className="review-btn review-btn--approve" disabled={busy} onClick={() => choose("approve")}>
-                      Approve
+                    <button
+                      type="button"
+                      className={`review-btn review-btn--${override}`}
+                      disabled={busy || !reason.trim()}
+                      onClick={() => submit(override, reason.trim())}
+                    >
+                      {CONFIRM_WORDS[override]}
                     </button>
-                    <button type="button" className="review-btn review-btn--reject" disabled={busy} onClick={() => choose("reject")}>
-                      Reject
+
+                    <button
+                      type="button"
+                      className="review-btn"
+                      disabled={busy}
+                      onClick={cancelOverride}
+                    >
+                      Cancel
                     </button>
                   </div>
-                  <p className="review-field__help">Approving here records your decision. It does not pay anyone.</p>
-
-                  {override && (
-                    <div className="review-field">
-                      <label htmlFor="override-reason" className="review-field__label">
-                        Why are you overriding the recommendation?
-                      </label>
-                      <textarea
-                        id="override-reason"
-                        className="review-textarea"
-                        rows={3}
-                        maxLength={REASON_MAX}
-                        value={reason}
-                        onChange={(e) => setReason(e.target.value)}
-                      />
-                      <div className="review-field__help">
-                        Required. The recommendation is "{OUTCOME_WORDS[outcome] || outcome}". {reason.length} of {REASON_MAX} characters.
-                      </div>
-                      <div className="review-actions">
-                        <button
-                          type="button"
-                          className={`review-btn review-btn--${override}`}
-                          disabled={busy || !reason.trim()}
-                          onClick={() => submit(override, reason.trim())}
-                        >
-                          {CONFIRM_WORDS[override]}
-                        </button>
-                        <button type="button" className="review-btn" disabled={busy} onClick={cancelOverride}>
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </>
+                </div>
               )}
+            </>
+          )}
+
+
+              
             </section>
           </div>
         </div>

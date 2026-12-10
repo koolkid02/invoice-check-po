@@ -261,8 +261,9 @@ def _execute_run(conn, doc_id: str, thresholds: dict, delay: float) -> None:
     )
     carriers = [dict(r) for r in conn.execute("SELECT * FROM carriers")]
     loads = [dict(r) for r in conn.execute(
-        "SELECT * FROM loads WHERE carrier_id = ?", (link_carrier["carrier_id"],))]
-
+    "SELECT * FROM purchase_orders WHERE carrier_id = ?",
+    (link_carrier["carrier_id"],)
+)]
     # Extract
     time.sleep(delay)
     text, error = read_pdf(row["file_path"], thresholds["max_pages"])
@@ -520,8 +521,8 @@ def run_invoice(doc_id: str) -> None:
 # ---------------------------------------------------------------- decision
 
 def decide(conn: sqlite3.Connection, doc_id: str, decision: str, reason: str | None) -> dict:
-    if decision not in ("approve", "reject"):
-        raise PipelineError(400, "Decision must be approve or reject.")
+    if decision not in ("approve", "reject", "needs_info"):
+        raise PipelineError(400, "Invalid decision.")
     row = conn.execute(
         "SELECT agent_outcome, final_status FROM invoices WHERE id = ?", (doc_id,)
     ).fetchone()
@@ -540,7 +541,10 @@ def decide(conn: sqlite3.Connection, doc_id: str, decision: str, reason: str | N
     if override and not reason_text:
         raise PipelineError(400, "Please write a reason for overriding the recommendation.")
 
-    final_status = "approved" if decision == "approve" else "rejected"
+    if decision == "needs_info":
+        final_status = "needs_info"
+    else:
+        final_status = "approved" if decision == "approve" else "rejected"
     updated = conn.execute(
         "UPDATE invoices SET final_status = ?, reviewer_note = ? "
         "WHERE id = ? AND final_status IN ('pending', 'needs_info')",

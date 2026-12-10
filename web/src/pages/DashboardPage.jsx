@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { listInvoices } from "../api.js";
 import { FINAL_WORDS, OUTCOME_WORDS, formatDateTime, formatUsd } from "../labels.js";
 import useRunFeed from "../ops/useRunFeed.js";
-
+import AppNavigation from "../components/AppNavigation.jsx";
 // Reviewer dashboard /dashboard: every run, newest first. Refreshes every 3 seconds while any row is still running.
 const REFRESH_MS = 3000;
 
@@ -37,6 +37,8 @@ export default function DashboardPage() {
 
   return (
     <div className="page">
+      <AppNavigation/>
+      
       <main className="column column--wide">
         <div className="dash-head">
           <h1>Invoice checks</h1>
