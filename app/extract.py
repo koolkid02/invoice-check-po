@@ -8,7 +8,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import pdfplumber
-
+import pytesseract
+from pdf2image import convert_from_path
 FIXTURE_MARKER = "Expected workflow outcome (test fixture)"
 CENT = Decimal("0.01")
 
@@ -26,18 +27,45 @@ def money_str(value: Decimal) -> str:
     return f"{value.quantize(CENT):.2f}"
 
 
+
 def read_pdf(path: Path | str, max_pages: int) -> tuple[str, str | None]:
-    """Return (text, error). error is None, 'no_text', 'too_many_pages' or 'unreadable'."""
+    """Read embedded PDF text, using OCR for pages without a text layer."""
     try:
         with pdfplumber.open(str(path)) as pdf:
             if len(pdf.pages) > max_pages:
                 return "", "too_many_pages"
-            page_texts = [(page.extract_text() or "") for page in pdf.pages]
-    except Exception:
+
+            page_texts = []
+
+            for index, page in enumerate(pdf.pages):
+                text = page.extract_text() or ""
+
+                if not text.strip():
+                    images = convert_from_path(
+                        str(path),
+                        first_page=index + 1,
+                        last_page=index + 1,
+                        dpi=200,
+                        timeout=30,
+                    )
+
+                    if images:
+                        text = pytesseract.image_to_string(
+                            images[0],
+                            config="--psm 6",
+                        )
+
+                page_texts.append(text)
+
+    except Exception as exc:
+        print(f"PDF reading failed: {type(exc).__name__}: {exc}")
         return "", "unreadable"
+
     text = "\n".join(page_texts)
+
     if not text.strip():
         return "", "no_text"
+
     return text, None
 
 def read_pdf_pages(path: Path | str, max_pages: int) -> tuple[list[str], str | None]:
@@ -78,20 +106,25 @@ def _search(pattern: str, text: str) -> str | None:
 
 
 def _money_line(label: str, text: str) -> str | None:
-    """Amount on a line that starts with label and ends with the amount."""
-    pattern = rf"^{re.escape(label)}\s+\$?([\d,]+\.\d{{2}})\s*$"
-    match = re.search(pattern, text, flags=re.MULTILINE)
+    pattern = (
+        rf"^{re.escape(label)}\s*:?\s*"
+        rf"\$?([\d,]+\.\d{{2}})\s*$")
+    match = re.search(pattern, text, flags=re.MULTILINE | re.IGNORECASE)
     return money_str(parse_money(match.group(1))) if match else None
 
 
 def _carrier_name(text: str) -> str | None:
+    explicit_name = _search(r"Carrier Name:\s*([^\n]+)", text)
+    if explicit_name:
+        return explicit_name
+
     lines = text.split("\n")
     for index, line in enumerate(lines):
         if line.strip().lower() == "freight invoice":
             if index == 0:
                 return None
-            name = lines[index - 1].strip()
-            return name or None
+            return lines[index - 1].strip() or None
+
     return None
 
 

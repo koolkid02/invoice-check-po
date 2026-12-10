@@ -216,7 +216,8 @@ def test_all_fields_agree_gives_pass_with_the_ai_values():
     assert resolved["gate"]["detail"] == "Read 11 fields with the AI reader. The standard reader agrees on 11."
     assert resolved["fields"]["total_usd"] == "3168.00"
     assert resolved["fields"]["service_date"] is None  # standard reader only, still present
-
+    assert resolved["fields"]["linehaul_usd"] == rule["linehaul_usd"]
+    assert resolved["fields"]["fuel_usd"] == rule["fuel_usd"]
 
 def test_fuel_mis_mapped_to_linehaul_gives_review_naming_both_amounts():
     text = _clean_text("01_accept_meridian.pdf")
@@ -228,7 +229,7 @@ def test_fuel_mis_mapped_to_linehaul_gives_review_naming_both_amounts():
     assert "$2,400.00" in resolved["gate"]["detail"] and "$768.00" in resolved["gate"]["detail"]
     assert resolved["gate"]["detail"].endswith("A person must confirm.")
     assert resolved["payload"]["disagreements"] == ["fuel_usd"]
-
+    assert resolved["fields"]["fuel_usd"] == rule["fuel_usd"]
 
 def test_ai_only_load_id_gives_review_and_is_not_approved():
     text = _clean_text("03_review_blueridge.pdf")
@@ -241,7 +242,7 @@ def test_ai_only_load_id_gives_review_and_is_not_approved():
     assert resolved["gate"]["result"] == "review"
     assert resolved["payload"]["ai_only"] == ["load_id"]
     assert "found but not confirmed" in resolved["gate"]["detail"]
-
+    assert resolved["fields"]["load_id"] is None
 
 def test_standard_only_value_gives_review_while_ai_available():
     text = _clean_text("01_accept_meridian.pdf")

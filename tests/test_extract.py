@@ -9,7 +9,7 @@ import pytest
 from app import db as db_module
 from app.config import load_thresholds
 from app.extract import FIXTURE_MARKER, parse_fields, read_pdf, strip_fixture_lines
-
+from app import extract
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEMO_PDFS = {
     "01": REPO_ROOT / "01_accept_meridian.pdf",
@@ -113,3 +113,30 @@ def test_fresh_db_seed_counts(fresh_db):
     finally:
         conn.close()
     assert counts == {"carriers": 3, "loads": 5, "fsc_schedules": 2}
+
+
+def test_page_limit_rejects_pdf_before_ocr(monkeypatch, tmp_path):
+    class FakePDF:
+        pages = [object(), object(), object()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+    monkeypatch.setattr(
+        extract.pdfplumber,
+        "open",
+        lambda path: FakePDF()
+    )
+
+    def unexpected_ocr(*args, **kwargs):
+        pytest.fail("OCR must not run when page limit is exceeded")
+
+    monkeypatch.setattr(extract, "convert_from_path", unexpected_ocr)
+
+    text, error = read_pdf(tmp_path / "large.pdf", max_pages=2)
+
+    assert text == ""
+    assert error == "too_many_pages"

@@ -285,17 +285,28 @@ def _gate(result: str, detail: str) -> dict:
     return {"id": GATE_ID, "result": result, "detail": detail}
 
 
-def resolve(rule_fields: dict, grounded: dict, evidence: dict, dropped: list[str], model: str) -> dict:
-    """Reconcile the grounded AI values with the standard reader.
 
-    Returns {"fields", "gate", "payload"}. fields is the standard reader output with the eleven
-    invoice fields replaced by the AI value where one exists. Lane and service date are standard only.
+
+def resolve(
+    rule_fields: dict,
+    grounded: dict,
+    evidence: dict,
+    dropped: list[str],
+    model: str,
+) -> dict:
+    """Compare the AI reader against the standard reader.
+
+    Standard-reader values remain authoritative.
+    AI-only values are never used downstream.
+    Any disagreement or one-sided extraction requires human review.
     """
-    statuses: dict[str, str] = {}
-    resolved: dict[str, str | None] = {}
+    statuses = {}
+    resolved = dict(rule_fields)
+
     for key in FIELD_KEYS:
         ai = grounded.get(key)
         rule = _rule_value(key, rule_fields.get(key))
+
         if ai is None and rule is None:
             status = "none"
         elif rule is None:
@@ -306,59 +317,69 @@ def resolve(rule_fields: dict, grounded: dict, evidence: dict, dropped: list[str
             status = "agree"
         else:
             status = "disagree"
-        statuses[key] = status
-        resolved[key] = ai if ai is not None else rule
 
-    disagreements = [k for k in FIELD_KEYS if statuses[k] == "disagree"]
-    ai_only = [k for k in FIELD_KEYS if statuses[k] == "ai_only"]
-    rule_only = [k for k in FIELD_KEYS if statuses[k] == "rule_only"]
+        statuses[key] = status
+        resolved[key] = rule
+
+    disagreements = [
+        key for key in FIELD_KEYS if statuses[key] == "disagree"
+    ]
+    ai_only = [
+        key for key in FIELD_KEYS if statuses[key] == "ai_only"
+    ]
+    rule_only = [
+        key for key in FIELD_KEYS if statuses[key] == "rule_only"
+    ]
+
+    agreed = sum(status == "agree" for status in statuses.values())
+    read_count = sum(
+        status != "none" for status in statuses.values()
+    )
 
     if disagreements or ai_only or rule_only:
-        parts = ["The readers did not agree on every field."]
+        parts = []
+
         for key in disagreements:
-            ai = grounded[key]
-            rule = _rule_value(key, rule_fields.get(key))
             parts.append(
-                f"{FIELD_LABEL[key]}: the AI reader found {_show(key, ai)} "
-                f"and the standard reader found {_show(key, rule)}."
+                f"{key}: AI reader found {_show(key, grounded[key])}, "
+                f"while the standard reader found "
+                f"{_show(key, resolved[key])}."
             )
+
         for key in ai_only:
             parts.append(
-                f"{FIELD_LABEL[key]} {_show(key, grounded[key])} is found but not confirmed "
-                "(AI reader only)."
-            )
+        f"{key}: AI reader found a value, but it was found but not confirmed "
+        "by the standard reader.")
+
         for key in rule_only:
-            rule = _rule_value(key, rule_fields.get(key))
-            parts.append(
-                f"{FIELD_LABEL[key]} {_show(key, rule)} is found but not confirmed "
-                "(standard reader only)."
-            )
-        parts.append("A person must confirm.")
-        gate = _gate("review", " ".join(parts))
+            parts.append(f"{key}: AI reader found a value, but it was found but not confirmed ""by the standard reader.")
+
+        detail = " ".join(parts) + " A person must confirm."
+        gate = _gate("review", detail)
     else:
-        read_count = sum(1 for key in FIELD_KEYS if grounded.get(key) is not None)
-        agree_count = sum(1 for key in FIELD_KEYS if statuses[key] == "agree")
         gate = _gate(
             "pass",
             f"Read {read_count} fields with the AI reader. "
-            f"The standard reader agrees on {agree_count}.",
+            f"The standard reader agrees on {agreed}.",
         )
 
-    fields = dict(rule_fields)
-    fields.update(resolved)
-    payload = {
-        "available": True,
-        "model": model,
-        "fields": {key: resolved[key] for key in FIELD_KEYS},
+    return {
+        "fields": resolved,
         "statuses": statuses,
         "evidence": evidence,
         "dropped": dropped,
-        "disagreements": disagreements,
-        "ai_only": ai_only,
-        "rule_only": rule_only,
+        "model": model,
+        "payload": {
+            "available": True,
+            "fields": resolved,
+            "evidence": evidence,
+            "dropped": dropped,
+            "disagreements": disagreements,
+            "ai_only": ai_only,
+            "rule_only": rule_only,
+        },
+        "gate": gate,
     }
-    return {"fields": fields, "gate": gate, "payload": payload}
-
 
 def unavailable(rule_fields: dict, reason: str) -> dict:
     """Standard reader alone. The gate is skipped, so it never blocks or changes the outcome."""
