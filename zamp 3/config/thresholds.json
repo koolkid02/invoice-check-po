@@ -1,0 +1,12 @@
+{
+  "linehaul_tolerance_usd": "25.00",
+  "linehaul_pass_pct": "2",
+  "linehaul_reject_pct": "10",
+  "fsc_tolerance_usd": "1.00",
+  "total_tolerance_usd": "1.00",
+  "approval_limit_usd": "6000.00",
+  "max_pages": 10,
+  "max_upload_bytes": 4194304,
+  "run_step_delay_ms": 400,
+  "llm_timeout_seconds": 30
+}
