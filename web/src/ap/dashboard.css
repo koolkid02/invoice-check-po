@@ -1,0 +1,165 @@
+/* AP dashboard preview (static sample data). Every class here starts with dash-. Tokens come from styles.css. */
+
+.dash-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-card);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.dash-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px 18px;
+}
+.dash-kpi__label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.dash-kpi__value {
+  margin-top: 6px;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dash-kpi__note {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.dash-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: stretch;
+}
+.dash-panel {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+}
+.dash-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.dash-panel__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.dash-panel__sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.dash-bar {
+  display: flex;
+  height: 22px;
+  gap: 2px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.dash-bar__seg--approved {
+  background: #2e8b57;
+}
+.dash-bar__seg--rejected {
+  background: #c0392b;
+}
+.dash-bar__seg--info {
+  background: #d9902b;
+}
+.dash-bar__seg--waiting {
+  background: var(--accent);
+}
+.dash-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  font-size: 14px;
+}
+.dash-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-legend__item b {
+  margin-left: auto;
+}
+.dash-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.dash-table-wrap {
+  overflow-x: auto;
+}
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.dash-table th {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.dash-table td {
+  padding: 10px 12px 10px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--row-divider);
+}
+.dash-table .dash-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dash-table--wide {
+  min-width: 620px;
+}
+.dash-table--card th,
+.dash-table--card td {
+  padding-left: 20px;
+}
+.dash-table--card th {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.dash-due--late {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+.dash-muted {
+  color: var(--text-secondary);
+}
+.dash-flag-id {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-weight: 600;
+  font-size: 13px;
+}
+.dash-mono {
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,241 @@
+/* Rules the freight invoice check screens need beyond the reused stylesheets. Loaded last in main.jsx. */
+
+/* Live run view: the steps stack as a list on the carrier and review screens. */
+.run-timeline .ops-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.ops-stage--warn {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+.ops-stage--warn .ops-stage__state {
+  color: var(--warning-text);
+}
+
+/* The step that is running pulses, so the carrier can see the run is live. */
+@keyframes run-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 75, 216, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(59, 75, 216, 0);
+  }
+}
+.ops-stage--running {
+  animation: run-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ops-stage--running {
+    animation: none;
+  }
+}
+
+.run-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.link-note {
+  margin: 0;
+  font-size: 15px;
+}
+.link-note a {
+  color: var(--accent);
+}
+
+/* Carrier status page: one card per invoice. */
+.invoice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.invoice-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.invoice-card__ref {
+  font-size: 17px;
+  font-weight: 700;
+}
+.invoice-card__file {
+  font-size: 14px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.status-sentence {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+}
+.tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tracker__step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.tracker__dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.tracker__step--done {
+  color: var(--text-secondary);
+}
+.tracker__step--done .tracker__dot {
+  background: var(--success-accent);
+  border-color: var(--success-accent);
+}
+.tracker__step--current {
+  color: var(--text);
+  font-weight: 600;
+}
+.tracker__step--current .tracker__dot {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  box-shadow: 0 0 0 4px var(--accent-tint);
+}
+.tracker__step--final {
+  color: var(--text);
+  font-weight: 600;
+}
+.tracker__step--final .tracker__dot {
+  border-color: var(--success-accent);
+  background: var(--success-accent);
+}
+.tracker__step--rejected .tracker__dot {
+  border-color: var(--danger-button);
+  background: var(--danger-button);
+}
+
+/* Reviewer dashboard heading row. */
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dash-head h1 {
+  margin: 0;
+}
+
+/* Review screen: the recommendation word is the headline of its card, and check rows align in two columns. */
+.review-recommend {
+  margin: 0 0 6px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.review-check {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.review-check__pill {
+  justify-self: start;
+  min-width: 0;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* Review screen heading and the extracted field list. */
+.review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.review-head h1 {
+  margin: 0;
+  font-size: 26px;
+}
+.review-meta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.fields-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  font-size: 15px;
+}
+.fields-list dt {
+  color: var(--text-muted);
+}
+.fields-list dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Message from us (carrier tracker) and the message box on the review page. Plain text only. */
+.carrier-message {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--accent-tint);
+}
+.carrier-message__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.carrier-message__text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.carrier-message__time {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Not compliant with our rules: the friendly rule names, never check identifiers. */
+.rules-panel {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-card);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.rules-panel__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.rules-panel__list {
+  margin: 0;
+  padding-left: 20px;
+}
+.rules-panel__list li + li {
+  margin-top: 4px;
+}

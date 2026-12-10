@@ -1,0 +1,121 @@
+{
+  "_note": "ASSUMED seed data built from the three demo PDFs and README section 5. Not the assignment seed files; replace when they are supplied. All monetary values are USD.",
+  "_open_items": [
+    "LD-30917 agreed linehaul 4000.00 is implied from the 11 percent overcharge in 02_reject_northstar.pdf and must be confirmed (README open item 1).",
+    "FSC rate 32.0 is illustrative, not a confirmed carrier contract rate. It is assigned to CAR-MFC for the Meridian demo only; replace it with the actual carrier schedule before production use.",
+    "fuel_surcharge_applicable=true and fsc_basis=agreed_linehaul are provisional assumptions for the demo loads; confirm against each rate confirmation.",
+    "allowed_accessorials are empty because no load-specific accessorial approvals have been confirmed. Populate from the relevant rate confirmation or written approval."
+  ],
+  "carriers": [
+    {
+      "carrier_id": "CAR-MFC",
+      "name": "Meridian Freight Carriers LLC",
+      "ein": "84-7319264",
+      "mc_number": "MC-482916",
+      "usdot": "3847291",
+      "status": "active",
+      "upload_token": "i-zdkpwEJ5Gh0fok_zLbfw",
+      "currency": "USD"
+    },
+    {
+      "carrier_id": "CAR-NLT",
+      "name": "Northstar Logistics & Transport Inc.",
+      "ein": "36-9182745",
+      "mc_number": "MC-731508",
+      "usdot": "2918457",
+      "status": "active",
+      "upload_token": "MF7tpalja7VTc4LVU4A0Hw",
+      "currency": "USD"
+      
+    },
+    {
+      "carrier_id": "CAR-BRT",
+      "name": "Blue Ridge Transport Services LLC",
+      "ein": "91-6248173",
+      "mc_number": "MC-615204",
+      "usdot": "4182756",
+      "status": "active",
+      "upload_token": "yBXZmiMZY1uZh5zuI1bEhg",
+      "currency": "USD"
+    }
+  ],
+  "loads": [
+    {
+      "load_id": "LD-20481",
+      "carrier_id": "CAR-MFC",
+      "bol_number": "BOL-20481",
+      "rate_confirmation_id": "RC-20481",
+      "agreed_linehaul_usd": "2400.00",
+      "pickup_date": "2026-12-01",
+      "lane": null,
+      "status": "active",
+      "fuel_surcharge_applicable": true,
+      "fsc_basis": "agreed_linehaul",
+      "allowed_accessorials": []
+    },
+    {
+      "load_id": "LD-30917",
+      "carrier_id": "CAR-NLT",
+      "bol_number": "BOL-30917",
+      "rate_confirmation_id": "RC-30917",
+      "agreed_linehaul_usd": "4000.00",
+      "pickup_date": "2026-12-03",
+      "lane": null,
+      "status": "active",
+      "fuel_surcharge_applicable": true,
+      "fsc_basis": "agreed_linehaul",
+      "allowed_accessorials": []
+    },
+    {
+      "load_id": "LD-41207",
+      "carrier_id": "CAR-BRT",
+      "bol_number": "BOL-41207",
+      "rate_confirmation_id": "RC-41207",
+      "agreed_linehaul_usd": "1850.00",
+      "pickup_date": "2026-12-04",
+      "lane": "Atlanta, GA to Nashville, TN",
+      "status": "active",
+      "fuel_surcharge_applicable": true,
+      "fsc_basis": "agreed_linehaul",
+      "allowed_accessorials": []
+    },
+    {
+      "load_id": "LD-41388",
+      "carrier_id": "CAR-BRT",
+      "bol_number": "BOL-41388",
+      "rate_confirmation_id": "RC-41388",
+      "agreed_linehaul_usd": "1900.00",
+      "pickup_date": "2026-12-05",
+      "lane": "Atlanta, GA to Nashville, TN",
+      "status": "active",
+      "fuel_surcharge_applicable": true,
+      "fsc_basis": "agreed_linehaul",
+      "allowed_accessorials": []
+    },
+    {
+      "load_id": "LD-50118",
+      "carrier_id": "CAR-MFC",
+      "bol_number": "BOL-50118",
+      "rate_confirmation_id": "RC-50118",
+      "agreed_linehaul_usd": "4500.00",
+      "pickup_date": "2026-12-01",
+      "lane": null,
+      "status": "active",
+      "fuel_surcharge_applicable": true,
+      "fsc_basis": "agreed_linehaul",
+      "allowed_accessorials": []
+    }
+  ],
+  "fsc_schedule": [
+    {
+      "carrier_id": "CAR-MFC",
+      "pickup_week": "2026-11-30",
+      "rate_percent": "32.0"
+    },
+    {
+      "carrier_id": "CAR-NLT",
+      "pickup_week": "2026-11-30",
+      "rate_percent": "32.0"
+    }
+  ]
+}
